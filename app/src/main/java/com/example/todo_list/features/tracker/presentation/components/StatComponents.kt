@@ -55,6 +55,7 @@ import com.example.todo_list.features.tracker.presentation.state.labelResId
 @Composable
 fun MonthlyPerformanceCurveCard(
     points: List<DailyPerformancePointUiModel>,
+    totalDaysInMonth: Int,
     maxYLabel: String,
     midYLabel: String,
     peakDaySummary: String,
@@ -267,7 +268,7 @@ fun MonthlyPerformanceCurveCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = stringResource(R.string.stats_curve_x_axis_end),
+                    text = stringResource(R.string.stats_curve_x_axis_end, totalDaysInMonth),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

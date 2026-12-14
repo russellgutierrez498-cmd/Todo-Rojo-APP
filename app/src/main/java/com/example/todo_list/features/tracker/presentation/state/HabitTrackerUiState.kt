@@ -6,7 +6,7 @@ import com.example.todo_list.R
 import com.example.todo_list.features.tracker.domain.model.HabitActivity
 import com.example.todo_list.features.tracker.domain.model.HabitCategory
 import com.example.todo_list.features.tracker.domain.model.HabitPriority
-import com.example.todo_list.features.tracker.domain.model.MonthProgress
+import com.example.todo_list.features.tracker.domain.model.SystemDateProvider
 
 /**
  * Pestañas de navegación principal controladas desde el estado único.
@@ -69,6 +69,7 @@ data class HabitItemUiModel(
 @Immutable
 data class MatrixDayRowUiModel(
     val dayNumber: Int,
+    val isToday: Boolean,
     val completedHabitIds: Set<String>,
     val dailyCompletionFraction: Float,
     val formattedDailyPercentage: String,
@@ -109,7 +110,7 @@ data class HabitStatsUiModel(
     val bestStreakDays: Int = 0,
     val formattedTotalCheckmarks: String = "0",
     val formattedMatrixOccupancy: String = "0%",
-    val formattedActiveDays: String = "0 / 30",
+    val formattedActiveDays: String = "0 / 31",
     val dailyCurvePoints: List<DailyPerformancePointUiModel> = emptyList(),
     val formattedMaxYAxis: String = "0",
     val formattedMidYAxis: String = "0",
@@ -124,8 +125,10 @@ data class HabitStatsUiModel(
 @Immutable
 data class HabitTrackerUiState(
     val isLoading: Boolean = true,
-    val monthName: String = MonthProgress.DEFAULT_MONTH_NAME,
-    val totalDaysInMonth: Int = MonthProgress.DEFAULT_DAYS_IN_MONTH,
+    val monthName: String = SystemDateProvider.currentMonthInfo().monthName,
+    val formattedCurrentDate: String = SystemDateProvider.currentMonthInfo().formattedCurrentDate,
+    val currentDayOfMonth: Int = SystemDateProvider.currentMonthInfo().currentDayOfMonth,
+    val totalDaysInMonth: Int = SystemDateProvider.currentMonthInfo().totalDaysInMonth,
     val selectedTab: TrackerTab = TrackerTab.ACTIVITIES,
     val isFormExpanded: Boolean = true,
     val draftHabitName: String = "",

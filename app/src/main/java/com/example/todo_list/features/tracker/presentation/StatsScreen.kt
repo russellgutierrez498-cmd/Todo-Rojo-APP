@@ -43,6 +43,7 @@ import com.example.todo_list.features.tracker.presentation.state.HabitStatsUiMod
 @Composable
 fun StatsScreen(
     totalHabitsCount: Int,
+    totalDaysInMonth: Int,
     stats: HabitStatsUiModel,
     modifier: Modifier = Modifier
 ) {
@@ -81,6 +82,7 @@ fun StatsScreen(
         item(key = "daily_performance_curve") {
             MonthlyPerformanceCurveCard(
                 points = stats.dailyCurvePoints,
+                totalDaysInMonth = totalDaysInMonth,
                 maxYLabel = stats.formattedMaxYAxis,
                 midYLabel = stats.formattedMidYAxis,
                 peakDaySummary = stats.formattedPeakDaySummary

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -25,17 +26,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.todo_list.R
 import com.example.todo_list.ui.theme.TodoRojoTheme
 
 /**
- * Componente 100% stateless que resume el mes actual, hábitos activos, meta global y racha.
+ * Componente 100% stateless que resume el mes actual, fecha de hoy, hábitos activos,
+ * meta global y racha vigente en una cuadrícula 2x2 adaptable sin cortes verticales.
  */
 @Composable
 fun MonthOverviewBanner(
     monthName: String,
+    formattedCurrentDate: String,
     activeHabitsCount: Int,
     formattedGoalPercentage: String,
     currentStreakDays: Int,
@@ -58,24 +62,43 @@ fun MonthOverviewBanner(
             Text(
                 text = monthName,
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.colorScheme.onPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(12.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 BannerPill(
                     icon = Icons.Outlined.TaskAlt,
-                    text = stringResource(R.string.header_active_habits_count, activeHabitsCount)
+                    text = stringResource(R.string.header_active_habits_count, activeHabitsCount),
+                    modifier = Modifier.weight(1f)
                 )
                 BannerPill(
                     icon = Icons.Outlined.CheckCircle,
-                    text = stringResource(R.string.header_goal_completion, formattedGoalPercentage)
+                    text = stringResource(R.string.header_goal_completion, formattedGoalPercentage),
+                    modifier = Modifier.weight(1f)
                 )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 BannerPill(
                     icon = Icons.Outlined.LocalFireDepartment,
-                    text = stringResource(R.string.header_current_streak, currentStreakDays)
+                    text = stringResource(R.string.header_current_streak, currentStreakDays),
+                    modifier = Modifier.weight(1f)
+                )
+                BannerPill(
+                    icon = Icons.Outlined.CalendarToday,
+                    text = stringResource(R.string.header_today_date, formattedCurrentDate),
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -95,18 +118,23 @@ private fun BannerPill(
         contentColor = MaterialTheme.colorScheme.onPrimary
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelMedium
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -117,10 +145,11 @@ private fun BannerPill(
 private fun MonthOverviewBannerPreview() {
     TodoRojoTheme {
         MonthOverviewBanner(
-            monthName = "Octubre 2026",
+            monthName = "Diciembre 2026",
+            formattedCurrentDate = "14 dic 2026",
             activeHabitsCount = 4,
-            formattedGoalPercentage = "78%",
-            currentStreakDays = 5,
+            formattedGoalPercentage = "26%",
+            currentStreakDays = 4,
             modifier = Modifier.padding(16.dp)
         )
     }

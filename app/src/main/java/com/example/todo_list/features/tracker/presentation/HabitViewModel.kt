@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.todo_list.R
 import com.example.todo_list.features.tracker.data.repository.HabitRepository
+import com.example.todo_list.features.tracker.domain.model.CurrentMonthInfo
 import com.example.todo_list.features.tracker.domain.model.HabitActivity
 import com.example.todo_list.features.tracker.domain.model.HabitCategory
 import com.example.todo_list.features.tracker.domain.model.HabitPriority
 import com.example.todo_list.features.tracker.domain.model.MonthProgress
+import com.example.todo_list.features.tracker.domain.model.SystemDateProvider
 import com.example.todo_list.features.tracker.presentation.state.CategoryStatUiModel
 import com.example.todo_list.features.tracker.presentation.state.DailyPerformancePointUiModel
 import com.example.todo_list.features.tracker.presentation.state.HabitItemUiModel
@@ -22,23 +24,32 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
  * ViewModel central que implementa el patrón Backing Property (_uiState / uiState)
  * y el Flujo Unidireccional de Datos (UDF).
- *
- * Toda validación, transformación de colecciones, cálculo matemático ponderado
- * y formateo de cadenas se ejecuta aquí, manteniendo la UI 100% stateless.
  */
 class HabitViewModel(
-    private val repository: HabitRepository
+    private val repository: HabitRepository,
+    private val monthInfo: CurrentMonthInfo = SystemDateProvider.currentMonthInfo()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HabitTrackerUiState())
+    private val _uiState = MutableStateFlow(
+        HabitTrackerUiState(
+            monthName = monthInfo.monthName,
+            formattedCurrentDate = monthInfo.formattedCurrentDate,
+            currentDayOfMonth = monthInfo.currentDayOfMonth,
+            totalDaysInMonth = monthInfo.totalDaysInMonth
+        )
+    )
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
 
-    private var currentDomainProgress: MonthProgress = MonthProgress()
+    private var currentDomainProgress: MonthProgress = MonthProgress(
+        monthName = monthInfo.monthName,
+        totalDaysInMonth = monthInfo.totalDaysInMonth
+    )
 
     init {
         observePersistedProgress()
@@ -47,11 +58,15 @@ class HabitViewModel(
     private fun observePersistedProgress() {
         viewModelScope.launch {
             repository.progressFlow.collect { domainProgress ->
-                currentDomainProgress = domainProgress
+                val synchronizedProgress = domainProgress.copy(
+                    monthName = monthInfo.monthName,
+                    totalDaysInMonth = monthInfo.totalDaysInMonth
+                )
+                currentDomainProgress = synchronizedProgress
                 _uiState.update { previousState ->
                     recomputeDerivedState(
                         baseState = previousState.copy(isLoading = false),
-                        progress = domainProgress
+                        progress = synchronizedProgress
                     )
                 }
             }
@@ -84,9 +99,10 @@ class HabitViewModel(
     }
 
     fun onDraftTargetDaysChanged(targetDays: Float) {
+        val maxDays = _uiState.value.totalDaysInMonth.coerceAtLeast(HabitActivity.MIN_TARGET_DAYS)
         val coercedDays = targetDays.roundToInt().coerceIn(
             HabitActivity.MIN_TARGET_DAYS,
-            HabitActivity.MAX_TARGET_DAYS
+            maxDays
         )
         _uiState.update { it.copy(draftTargetDays = coercedDays) }
     }
@@ -127,7 +143,10 @@ class HabitViewModel(
             name = trimmedName,
             category = snapshot.draftCategory,
             priority = snapshot.draftPriority,
-            targetDaysPerMonth = snapshot.draftTargetDays
+            targetDaysPerMonth = snapshot.draftTargetDays.coerceIn(
+                HabitActivity.MIN_TARGET_DAYS,
+                currentDomainProgress.totalDaysInMonth
+            )
         )
 
         val updatedProgress = currentDomainProgress.copy(
@@ -228,14 +247,12 @@ class HabitViewModel(
         }
     }
 
-    /**
-     * Motor puro de transformación de colecciones y cálculo matemático ponderado.
-     */
     private fun recomputeDerivedState(
         baseState: HabitTrackerUiState,
         progress: MonthProgress
     ): HabitTrackerUiState {
-        val totalDays = progress.totalDaysInMonth.coerceAtLeast(1)
+        val totalDays = monthInfo.totalDaysInMonth.coerceAtLeast(1)
+        val todayDay = monthInfo.currentDayOfMonth.coerceIn(1, totalDays)
         val activeIds = progress.activities.map { it.id }.toSet()
 
         val completionsByDay: Map<Int, Set<String>> = (1..totalDays).associateWith { day ->
@@ -286,6 +303,7 @@ class HabitViewModel(
             }
             MatrixDayRowUiModel(
                 dayNumber = day,
+                isToday = day == todayDay,
                 completedHabitIds = completedInDay,
                 dailyCompletionFraction = dailyFraction,
                 formattedDailyPercentage = formatPercentage(dailyFraction),
@@ -297,12 +315,19 @@ class HabitViewModel(
         val stats = buildMonthlyStats(
             allHabits = allHabitUiModels,
             completionsByDay = completionsByDay,
-            totalDays = totalDays
+            totalDays = totalDays,
+            todayDay = todayDay
         )
 
         return baseState.copy(
-            monthName = progress.monthName,
+            monthName = monthInfo.monthName,
+            formattedCurrentDate = monthInfo.formattedCurrentDate,
+            currentDayOfMonth = todayDay,
             totalDaysInMonth = totalDays,
+            draftTargetDays = baseState.draftTargetDays.coerceIn(
+                HabitActivity.MIN_TARGET_DAYS,
+                totalDays
+            ),
             totalHabitsCount = allHabitUiModels.size,
             visibleHabits = filteredHabits,
             matrixRows = matrixRows,
@@ -313,7 +338,8 @@ class HabitViewModel(
     private fun buildMonthlyStats(
         allHabits: List<HabitItemUiModel>,
         completionsByDay: Map<Int, Set<String>>,
-        totalDays: Int
+        totalDays: Int,
+        todayDay: Int
     ): HabitStatsUiModel {
         if (allHabits.isEmpty()) {
             return HabitStatsUiModel(
@@ -339,7 +365,11 @@ class HabitViewModel(
             (totalCheckmarks.toFloat() / totalMatrixSlots.toFloat()).coerceIn(0f, 1f)
 
         val activeDaysCount = completionsByDay.values.count { it.isNotEmpty() }
-        val (currentStreak, bestStreak) = calculateStreaks(completionsByDay, totalDays)
+        val (currentStreak, bestStreak) = calculateStreaks(
+            completionsByDay = completionsByDay,
+            totalDays = totalDays,
+            todayDay = todayDay
+        )
 
         val maxActivitiesAxis = allHabits.size.coerceAtLeast(1)
         val dailyCurvePoints = (1..totalDays).map { day ->
@@ -361,7 +391,11 @@ class HabitViewModel(
         }
         val midAxisLabel = if (maxActivitiesAxis >= 2) {
             (maxActivitiesAxis / 2.0).let { half ->
-                if (maxActivitiesAxis % 2 == 0) half.toInt().toString() else String.format(java.util.Locale.US, "%.1f", half)
+                if (maxActivitiesAxis % 2 == 0) {
+                    half.toInt().toString()
+                } else {
+                    String.format(Locale.US, "%.1f", half)
+                }
             }
         } else {
             "0.5"
@@ -407,9 +441,13 @@ class HabitViewModel(
         )
     }
 
+    /**
+     * Calcula la mejor racha del mes y la racha vigente respecto al día actual (hoy o ayer).
+     */
     private fun calculateStreaks(
         completionsByDay: Map<Int, Set<String>>,
-        totalDays: Int
+        totalDays: Int,
+        todayDay: Int
     ): Pair<Int, Int> {
         var bestStreak = 0
         var runningStreak = 0
@@ -425,12 +463,15 @@ class HabitViewModel(
             }
         }
 
-        val latestActiveDay = (totalDays downTo 1).firstOrNull { day ->
-            completionsByDay[day].orEmpty().isNotEmpty()
-        } ?: return 0 to bestStreak
+        val safeToday = todayDay.coerceIn(1, totalDays)
+        val anchorDay = when {
+            completionsByDay[safeToday].orEmpty().isNotEmpty() -> safeToday
+            safeToday > 1 && completionsByDay[safeToday - 1].orEmpty().isNotEmpty() -> safeToday - 1
+            else -> return 0 to bestStreak
+        }
 
         var currentStreak = 0
-        for (day in latestActiveDay downTo 1) {
+        for (day in anchorDay downTo 1) {
             if (completionsByDay[day].orEmpty().isNotEmpty()) {
                 currentStreak++
             } else {

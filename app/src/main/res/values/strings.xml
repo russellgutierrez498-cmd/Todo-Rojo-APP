@@ -30,8 +30,9 @@
 
     <!-- Encabezado de resumen -->
     <string name="header_active_habits_count">%1$d hábitos activos</string>
-    <string name="header_goal_completion">Meta global: %1$s</string>
-    <string name="header_current_streak">Racha: %1$d d</string>
+    <string name="header_goal_completion">Meta: %1$s</string>
+    <string name="header_current_streak">Racha: %1$d días</string>
+    <string name="header_today_date">Hoy: %1$s</string>
 
     <!-- Formulario de creación -->
     <string name="form_section_title">Registrar nuevo hábito</string>
@@ -68,6 +69,7 @@
     <string name="matrix_day_header">Día</string>
     <string name="matrix_daily_rate_header">Día %</string>
     <string name="matrix_day_label">Día %1$d</string>
+    <string name="matrix_today_tag">HOY</string>
     <string name="matrix_habit_target_caption">Meta %1$dd</string>
     <string name="matrix_cell_cd">Alternar cumplimiento</string>
     <string name="matrix_empty_title">Matriz sin hábitos visibles</string>
@@ -81,7 +83,7 @@
     <string name="stats_curve_peak_badge">Pico: %1$s</string>
     <string name="stats_curve_x_axis_start">Día 1</string>
     <string name="stats_curve_x_axis_mid">Día 15</string>
-    <string name="stats_curve_x_axis_end">Día 30</string>
+    <string name="stats_curve_x_axis_end">Día %1$d</string>
     <string name="stats_curve_y_axis_zero">0</string>
     <string name="stats_ring_caption">Cumplimiento de metas</string>
     <string name="stats_weighted_score_label">Puntaje ponderado</string>

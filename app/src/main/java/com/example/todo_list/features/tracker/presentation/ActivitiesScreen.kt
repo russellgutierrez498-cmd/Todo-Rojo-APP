@@ -30,6 +30,8 @@ import com.example.todo_list.features.tracker.presentation.state.HabitItemUiMode
 @Composable
 fun ActivitiesScreen(
     monthName: String,
+    formattedCurrentDate: String,
+    totalDaysInMonth: Int,
     totalHabitsCount: Int,
     formattedGoalPercentage: String,
     currentStreakDays: Int,
@@ -61,6 +63,7 @@ fun ActivitiesScreen(
         item(key = "overview_banner") {
             MonthOverviewBanner(
                 monthName = monthName,
+                formattedCurrentDate = formattedCurrentDate,
                 activeHabitsCount = totalHabitsCount,
                 formattedGoalPercentage = formattedGoalPercentage,
                 currentStreakDays = currentStreakDays
@@ -74,6 +77,7 @@ fun ActivitiesScreen(
                 selectedCategory = draftCategory,
                 selectedPriority = draftPriority,
                 targetDays = draftTargetDays,
+                maxTargetDays = totalDaysInMonth,
                 nameErrorResId = nameErrorResId,
                 onToggleExpanded = onToggleFormExpanded,
                 onNameChange = onDraftNameChange,

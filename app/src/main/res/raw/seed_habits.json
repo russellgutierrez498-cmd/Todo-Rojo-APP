@@ -1,6 +1,6 @@
 {
-  "monthName": "Octubre 2026",
-  "totalDaysInMonth": 30,
+  "monthName": "Diciembre 2026",
+  "totalDaysInMonth": 31,
   "activities": [
     {
       "id": "seed-habit-reading",
@@ -32,13 +32,11 @@
     }
   ],
   "dailyCompletions": {
-    "1": ["seed-habit-reading", "seed-habit-water"],
-    "2": ["seed-habit-reading", "seed-habit-running", "seed-habit-water"],
-    "3": ["seed-habit-water"],
-    "4": ["seed-habit-reading", "seed-habit-workout", "seed-habit-water"],
-    "5": ["seed-habit-reading", "seed-habit-running", "seed-habit-workout", "seed-habit-water"],
-    "6": ["seed-habit-reading", "seed-habit-workout"],
-    "7": ["seed-habit-reading", "seed-habit-running", "seed-habit-water"],
-    "8": ["seed-habit-reading", "seed-habit-running", "seed-habit-workout", "seed-habit-water"]
+    "8": ["seed-habit-reading", "seed-habit-water"],
+    "9": ["seed-habit-reading", "seed-habit-running", "seed-habit-water"],
+    "11": ["seed-habit-reading", "seed-habit-water"],
+    "12": ["seed-habit-reading", "seed-habit-workout", "seed-habit-water"],
+    "13": ["seed-habit-reading", "seed-habit-running", "seed-habit-workout", "seed-habit-water"],
+    "14": ["seed-habit-reading", "seed-habit-running", "seed-habit-water"]
   }
 }

@@ -183,6 +183,8 @@ fun MainTrackerContent(
             when (uiState.selectedTab) {
                 TrackerTab.ACTIVITIES -> ActivitiesScreen(
                     monthName = uiState.monthName,
+                    formattedCurrentDate = uiState.formattedCurrentDate,
+                    totalDaysInMonth = uiState.totalDaysInMonth,
                     totalHabitsCount = uiState.totalHabitsCount,
                     formattedGoalPercentage = uiState.stats.formattedGoalPercentage,
                     currentStreakDays = uiState.stats.currentStreakDays,
@@ -217,6 +219,7 @@ fun MainTrackerContent(
 
                 TrackerTab.STATS -> StatsScreen(
                     totalHabitsCount = uiState.totalHabitsCount,
+                    totalDaysInMonth = uiState.totalDaysInMonth,
                     stats = uiState.stats
                 )
             }

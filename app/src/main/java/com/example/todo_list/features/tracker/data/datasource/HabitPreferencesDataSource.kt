@@ -8,6 +8,7 @@ import com.example.todo_list.features.tracker.domain.model.HabitActivity
 import com.example.todo_list.features.tracker.domain.model.HabitCategory
 import com.example.todo_list.features.tracker.domain.model.HabitPriority
 import com.example.todo_list.features.tracker.domain.model.MonthProgress
+import com.example.todo_list.features.tracker.domain.model.SystemDateProvider
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -51,8 +52,8 @@ class HabitPreferencesDataSource(
 }
 
 /**
- * DTOs anulables y mapeador defensivo para deserializar JSON con seguridad de tipos en Kotlin,
- * garantizando retrocompatibilidad con datos previos y cero advertencias de compilación.
+ * DTOs anulables y mapeador defensivo que sincroniza automáticamente el mes y año actual
+ * del sistema, garantizando retrocompatibilidad con datos previos y cero warnings.
  */
 internal object HabitJsonMapper {
 
@@ -79,12 +80,9 @@ internal object HabitJsonMapper {
     }
 
     private fun mapToDomain(dto: MonthProgressDto): MonthProgress {
-        val safeMonthName = dto.monthName?.takeIf { it.isNotBlank() }
-            ?: MonthProgress.DEFAULT_MONTH_NAME
-
-        val safeTotalDays = (dto.totalDaysInMonth ?: MonthProgress.DEFAULT_DAYS_IN_MONTH)
-            .takeIf { it > 0 }
-            ?: MonthProgress.DEFAULT_DAYS_IN_MONTH
+        val currentInfo = SystemDateProvider.currentMonthInfo()
+        val safeMonthName = currentInfo.monthName
+        val safeTotalDays = currentInfo.totalDaysInMonth
 
         val safeActivities = dto.activities.orEmpty().mapNotNull { item ->
             val trimmedName = item?.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null

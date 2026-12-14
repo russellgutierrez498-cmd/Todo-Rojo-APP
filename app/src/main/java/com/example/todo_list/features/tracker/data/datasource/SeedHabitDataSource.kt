@@ -6,6 +6,7 @@ import com.example.todo_list.features.tracker.domain.model.HabitActivity
 import com.example.todo_list.features.tracker.domain.model.HabitCategory
 import com.example.todo_list.features.tracker.domain.model.HabitPriority
 import com.example.todo_list.features.tracker.domain.model.MonthProgress
+import com.example.todo_list.features.tracker.domain.model.SystemDateProvider
 import com.google.gson.Gson
 
 /**
@@ -31,6 +32,9 @@ class SeedHabitDataSource(
 
     companion object {
         fun createFallbackSeedProgress(): MonthProgress {
+            val monthInfo = SystemDateProvider.currentMonthInfo()
+            val today = monthInfo.currentDayOfMonth
+
             val reading = HabitActivity(
                 id = "seed-habit-reading",
                 name = "Leer 20 mins",
@@ -52,15 +56,18 @@ class SeedHabitDataSource(
                 priority = HabitPriority.MEDIUM,
                 targetDaysPerMonth = 20
             )
+
+            val completions = buildMap<Int, List<String>> {
+                if (today - 2 >= 1) put(today - 2, listOf(reading.id, workout.id))
+                if (today - 1 >= 1) put(today - 1, listOf(reading.id, running.id, workout.id))
+                put(today, listOf(reading.id, running.id))
+            }
+
             return MonthProgress(
-                monthName = MonthProgress.DEFAULT_MONTH_NAME,
-                totalDaysInMonth = MonthProgress.DEFAULT_DAYS_IN_MONTH,
+                monthName = monthInfo.monthName,
+                totalDaysInMonth = monthInfo.totalDaysInMonth,
                 activities = listOf(reading, running, workout),
-                dailyCompletions = mapOf(
-                    1 to listOf(reading.id, workout.id),
-                    2 to listOf(reading.id, running.id, workout.id),
-                    3 to listOf(reading.id)
-                )
+                dailyCompletions = completions
             )
         }
     }

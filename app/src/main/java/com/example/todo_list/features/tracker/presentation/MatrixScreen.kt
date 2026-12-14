@@ -153,7 +153,7 @@ private fun MatrixHeaderRow(
             text = stringResource(R.string.matrix_day_header),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.width(64.dp)
+            modifier = Modifier.width(82.dp)
         )
 
         visibleHabits.forEach { habit ->
@@ -197,10 +197,10 @@ private fun MatrixDayRow(
     modifier: Modifier = Modifier
 ) {
     val rowBackground by animateColorAsState(
-        targetValue = if (row.isAllVisibleCompleted) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-        } else {
-            Color.Transparent
+        targetValue = when {
+            row.isAllVisibleCompleted -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            row.isToday -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
+            else -> Color.Transparent
         },
         label = "matrixRowBg"
     )
@@ -212,12 +212,34 @@ private fun MatrixDayRow(
             .background(rowBackground)
             .padding(vertical = 2.dp, horizontal = 4.dp)
     ) {
-        Text(
-            text = stringResource(R.string.matrix_day_label, row.dayNumber),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.width(60.dp)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.width(78.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.matrix_day_label, row.dayNumber),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (row.isToday) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
+            )
+            if (row.isToday) {
+                Spacer(modifier = Modifier.width(4.dp))
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Text(
+                        text = stringResource(R.string.matrix_today_tag),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                    )
+                }
+            }
+        }
 
         visibleHabits.forEach { habit ->
             val isCompleted = habit.id in row.completedHabitIds

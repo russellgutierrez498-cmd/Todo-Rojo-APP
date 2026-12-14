@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.todo_list.R
@@ -55,6 +56,7 @@ fun HabitFormCard(
     selectedCategory: HabitCategory,
     selectedPriority: HabitPriority,
     targetDays: Int,
+    maxTargetDays: Int,
     @StringRes nameErrorResId: Int?,
     onToggleExpanded: () -> Unit,
     onNameChange: (String) -> Unit,
@@ -64,6 +66,8 @@ fun HabitFormCard(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val safeMaxDays = maxTargetDays.coerceAtLeast(HabitActivity.MIN_TARGET_DAYS + 1)
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -139,7 +143,13 @@ fun HabitFormCard(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { onCategorySelect(category) },
-                                label = { Text(stringResource(category.labelResId)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(category.labelResId),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
                                 leadingIcon = if (isSelected) {
                                     {
                                         Icon(
@@ -173,7 +183,14 @@ fun HabitFormCard(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { onPrioritySelect(priority) },
-                                label = { Text(stringResource(priority.labelResId)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(priority.labelResId),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -191,10 +208,10 @@ fun HabitFormCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Slider(
-                        value = targetDays.toFloat(),
+                        value = targetDays.coerceIn(HabitActivity.MIN_TARGET_DAYS, safeMaxDays).toFloat(),
                         onValueChange = onTargetDaysChange,
-                        valueRange = HabitActivity.MIN_TARGET_DAYS.toFloat()..HabitActivity.MAX_TARGET_DAYS.toFloat(),
-                        steps = HabitActivity.MAX_TARGET_DAYS - HabitActivity.MIN_TARGET_DAYS - 1,
+                        valueRange = HabitActivity.MIN_TARGET_DAYS.toFloat()..safeMaxDays.toFloat(),
+                        steps = (safeMaxDays - HabitActivity.MIN_TARGET_DAYS - 1).coerceAtLeast(0),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -229,6 +246,7 @@ private fun HabitFormCardPreview() {
             selectedCategory = HabitCategory.STUDY,
             selectedPriority = HabitPriority.HIGH,
             targetDays = 20,
+            maxTargetDays = 31,
             nameErrorResId = null,
             onToggleExpanded = {},
             onNameChange = {},
