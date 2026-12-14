@@ -1,0 +1,41 @@
+{
+  "monthName": "Octubre 2026",
+  "totalDaysInMonth": 30,
+  "activities": [
+    {
+      "id": "seed-habit-reading",
+      "name": "Leer 20 minutos",
+      "category": "STUDY",
+      "priority": "HIGH",
+      "targetDaysPerMonth": 22
+    },
+    {
+      "id": "seed-habit-workout",
+      "name": "Entrenamiento físico",
+      "category": "FITNESS",
+      "priority": "HIGH",
+      "targetDaysPerMonth": 18
+    },
+    {
+      "id": "seed-habit-water",
+      "name": "Hidratación 2L de agua",
+      "category": "HEALTH",
+      "priority": "MEDIUM",
+      "targetDaysPerMonth": 25
+    },
+    {
+      "id": "seed-habit-meditation",
+      "name": "Meditación y respiración",
+      "category": "MINDFULNESS",
+      "priority": "LOW",
+      "targetDaysPerMonth": 15
+    }
+  ],
+  "dailyCompletions": {
+    "1": ["seed-habit-reading", "seed-habit-workout", "seed-habit-water"],
+    "2": ["seed-habit-reading", "seed-habit-water", "seed-habit-meditation"],
+    "3": ["seed-habit-reading", "seed-habit-workout", "seed-habit-water"],
+    "4": ["seed-habit-water", "seed-habit-meditation"],
+    "5": ["seed-habit-reading", "seed-habit-workout", "seed-habit-water", "seed-habit-meditation"]
+  }
+}

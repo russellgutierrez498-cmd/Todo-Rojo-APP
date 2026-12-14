@@ -1,39 +1,47 @@
 package com.example.todo_list.features.tracker.data.repository
 
 import android.content.Context
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
-import com.google.gson.Gson
-import com.example.todo_list.features.tracker.domain.model.HabitActivity
+import com.example.todo_list.features.tracker.data.datasource.HabitPreferencesDataSource
+import com.example.todo_list.features.tracker.data.datasource.SeedHabitDataSource
 import com.example.todo_list.features.tracker.domain.model.MonthProgress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore by preferencesDataStore(name = "habit_prefs")
+/**
+ * Contrato del repositorio para desacoplar la capa de presentación de las fuentes de datos
+ * y facilitar pruebas unitarias en memoria.
+ */
+interface HabitRepository {
+    val progressFlow: Flow<MonthProgress>
+    suspend fun saveProgress(progress: MonthProgress)
+    suspend fun resetToSeedData()
+}
 
-class TrackerRepository(private val context: Context) {
+/**
+ * Implementación Single Source of Truth (SSOT) que orquesta la persistencia local en DataStore
+ * con la carga inicial semilla desde recursos JSON locales.
+ */
+class TrackerRepository(
+    private val preferencesDataSource: HabitPreferencesDataSource,
+    private val seedDataSource: SeedHabitDataSource
+) : HabitRepository {
 
-    private val PROGRESS_KEY = stringPreferencesKey("month_progress")
-    private val gson = Gson()
+    constructor(context: Context) : this(
+        preferencesDataSource = HabitPreferencesDataSource(context.applicationContext),
+        seedDataSource = SeedHabitDataSource(context.applicationContext)
+    )
 
-    val progressFlow: Flow<MonthProgress> = context.dataStore.data.map { preferences ->
-        val jsonString = preferences[PROGRESS_KEY]
-        if (jsonString != null) {
-            gson.fromJson(jsonString, MonthProgress::class.java)
-        } else {
-            MonthProgress(
-                activities = listOf(
-                    HabitActivity(name = "Leer 20 mins"),
-                    HabitActivity(name = "Hacer ejercicio")
-                )
-            )
+    override val progressFlow: Flow<MonthProgress> =
+        preferencesDataSource.storedProgressFlow.map { storedProgress ->
+            storedProgress ?: seedDataSource.loadSeedProgress()
         }
+
+    override suspend fun saveProgress(progress: MonthProgress) {
+        preferencesDataSource.saveProgress(progress)
     }
 
-    suspend fun saveProgress(progress: MonthProgress) {
-        context.dataStore.edit { preferences ->
-            preferences[PROGRESS_KEY] = gson.toJson(progress)
-        }
+    override suspend fun resetToSeedData() {
+        val seed = seedDataSource.loadSeedProgress()
+        preferencesDataSource.saveProgress(seed)
     }
 }
