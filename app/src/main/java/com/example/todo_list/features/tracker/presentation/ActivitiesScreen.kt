@@ -1,93 +1,125 @@
 package com.example.todo_list.features.tracker.presentation
 
-import androidx.compose.foundation.layout.*
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterAltOff
+import androidx.compose.material.icons.outlined.PlaylistAdd
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.todo_list.R
+import com.example.todo_list.features.tracker.domain.model.HabitCategory
+import com.example.todo_list.features.tracker.domain.model.HabitPriority
+import com.example.todo_list.features.tracker.presentation.components.EmptyStateCard
+import com.example.todo_list.features.tracker.presentation.components.HabitFilterSection
+import com.example.todo_list.features.tracker.presentation.components.HabitFormCard
+import com.example.todo_list.features.tracker.presentation.components.HabitItemCard
+import com.example.todo_list.features.tracker.presentation.components.MonthOverviewBanner
+import com.example.todo_list.features.tracker.presentation.state.HabitItemUiModel
 
+/**
+ * Pantalla de gestión de hábitos 100% stateless (desacoplada del ViewModel).
+ * Recibe estado inmutable y emite eventos hacia arriba mediante State Hoisting.
+ */
 @Composable
-fun ActivitiesScreen(viewModel: HabitViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var newActivityName by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
+fun ActivitiesScreen(
+    monthName: String,
+    totalHabitsCount: Int,
+    formattedGoalPercentage: String,
+    currentStreakDays: Int,
+    isFormExpanded: Boolean,
+    draftHabitName: String,
+    draftCategory: HabitCategory,
+    draftPriority: HabitPriority,
+    draftTargetDays: Int,
+    @StringRes nameErrorResId: Int?,
+    searchQuery: String,
+    selectedCategoryFilter: HabitCategory?,
+    visibleHabits: List<HabitItemUiModel>,
+    onToggleFormExpanded: () -> Unit,
+    onDraftNameChange: (String) -> Unit,
+    onDraftCategorySelect: (HabitCategory) -> Unit,
+    onDraftPrioritySelect: (HabitPriority) -> Unit,
+    onDraftTargetDaysChange: (Float) -> Unit,
+    onSubmitHabit: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onCategoryFilterSelect: (HabitCategory?) -> Unit,
+    onRemoveHabit: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
-        ) {
-            Text(
-                text = state.monthName,
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(16.dp)
+        item(key = "overview_banner") {
+            MonthOverviewBanner(
+                monthName = monthName,
+                activeHabitsCount = totalHabitsCount,
+                formattedGoalPercentage = formattedGoalPercentage,
+                currentStreakDays = currentStreakDays
             )
         }
 
-        Text("Actividades por hacer", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = newActivityName,
-                onValueChange = { newActivityName = it },
-                label = { Text("Nueva actividad") },
-                modifier = Modifier.weight(1f)
+        item(key = "habit_form") {
+            HabitFormCard(
+                isExpanded = isFormExpanded,
+                draftName = draftHabitName,
+                selectedCategory = draftCategory,
+                selectedPriority = draftPriority,
+                targetDays = draftTargetDays,
+                nameErrorResId = nameErrorResId,
+                onToggleExpanded = onToggleFormExpanded,
+                onNameChange = onDraftNameChange,
+                onCategorySelect = onDraftCategorySelect,
+                onPrioritySelect = onDraftPrioritySelect,
+                onTargetDaysChange = onDraftTargetDaysChange,
+                onSubmit = onSubmitHabit
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = {
-                if (newActivityName.isNotBlank()) {
-                    viewModel.addActivity(newActivityName)
-                    newActivityName = ""
+        }
+
+        item(key = "filter_bar") {
+            HabitFilterSection(
+                searchQuery = searchQuery,
+                selectedCategoryFilter = selectedCategoryFilter,
+                visibleCount = visibleHabits.size,
+                totalCount = totalHabitsCount,
+                onSearchQueryChange = onSearchQueryChange,
+                onCategoryFilterSelect = onCategoryFilterSelect
+            )
+        }
+
+        if (visibleHabits.isEmpty()) {
+            item(key = "empty_state") {
+                if (totalHabitsCount == 0) {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.PlaylistAdd,
+                        title = stringResource(R.string.empty_habits_title),
+                        subtitle = stringResource(R.string.empty_habits_subtitle)
+                    )
+                } else {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.FilterAltOff,
+                        title = stringResource(R.string.empty_filtered_title),
+                        subtitle = stringResource(R.string.empty_filtered_subtitle)
+                    )
                 }
-            }) {
-                Text("Agregar")
             }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LazyColumn {
-            items(state.activities) { activity ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = activity.name,
-                            color = Color.Black
-                        )
-                        IconButton(onClick = { viewModel.removeActivity(activity.id) }) {
-                            Text("❌")
-                        }
-                    }
-                }
+        } else {
+            items(
+                items = visibleHabits,
+                key = { it.id }
+            ) { habit ->
+                HabitItemCard(
+                    habit = habit,
+                    onDeleteClick = { onRemoveHabit(habit.id) }
+                )
             }
         }
     }

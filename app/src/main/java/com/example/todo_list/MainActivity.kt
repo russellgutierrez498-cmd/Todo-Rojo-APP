@@ -3,32 +3,26 @@ package com.example.todo_list
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todo_list.features.tracker.data.repository.TrackerRepository
 import com.example.todo_list.features.tracker.presentation.HabitViewModel
 import com.example.todo_list.features.tracker.presentation.MainTrackerScreen
+import com.example.todo_list.ui.theme.TodoRojoTheme
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         val repository = TrackerRepository(applicationContext)
-
-        val factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return HabitViewModel(repository) as T
-            }
-        }
+        val viewModelFactory = HabitViewModel.provideFactory(repository)
 
         setContent {
-            MaterialTheme {
-                val viewModel: HabitViewModel = viewModel(factory = factory)
-                MainTrackerScreen(viewModel)
+            TodoRojoTheme {
+                val habitViewModel: HabitViewModel = viewModel(factory = viewModelFactory)
+                MainTrackerScreen(viewModel = habitViewModel)
             }
         }
     }

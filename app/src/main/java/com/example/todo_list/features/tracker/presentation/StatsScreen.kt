@@ -1,86 +1,209 @@
 package com.example.todo_list.features.tracker.presentation
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoGraph
+import androidx.compose.material.icons.outlined.CheckCircleOutline
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.todo_list.R
+import com.example.todo_list.features.tracker.presentation.components.AnimatedProgressRing
+import com.example.todo_list.features.tracker.presentation.components.CategoryBreakdownRow
+import com.example.todo_list.features.tracker.presentation.components.EmptyStateCard
+import com.example.todo_list.features.tracker.presentation.components.HabitItemCard
+import com.example.todo_list.features.tracker.presentation.components.StatMetricCard
+import com.example.todo_list.features.tracker.presentation.state.HabitStatsUiModel
 
+/**
+ * Pantalla de Estadísticas 100% stateless ("vista tonta").
+ * No ejecuta ningún cálculo matemático ni formato; renderiza exclusivamente HabitStatsUiModel.
+ */
 @Composable
-fun StatsScreen(viewModel: HabitViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    val totalActividadesPosibles = state.activities.size
-    var totalCompletadas = 0
-    val idsActivos = state.activities.map { it.id }
-    state.dailyCompletions.values.forEach { completedList ->
-        totalCompletadas += completedList.count { it in idsActivos }
-    }
-
-    val porcentaje: Float = if (totalActividadesPosibles > 0) {
-        totalCompletadas.toFloat() / totalActividadesPosibles.toFloat()
-    } else {
-        0f
-    }
-
-    val porcentajeInt = (porcentaje * 100).toInt()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+fun StatsScreen(
+    totalHabitsCount: Int,
+    stats: HabitStatsUiModel,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Tus Estadísticas", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                progress = { 1f },
-                modifier = Modifier.size(200.dp),
-                color = Color.LightGray.copy(alpha = 0.3f),
-                strokeWidth = 20.dp,
-                strokeCap = StrokeCap.Round
-            )
-            CircularProgressIndicator(
-                progress = { porcentaje },
-                modifier = Modifier.size(200.dp),
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 20.dp,
-                strokeCap = StrokeCap.Round
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        item(key = "stats_header") {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "$porcentajeInt%",
-                    fontSize = 48.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
+                    text = stringResource(R.string.stats_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
-                Text("Completado", fontSize = 14.sp, color = Color.Gray)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.stats_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(48.dp))
+        if (totalHabitsCount == 0) {
+            item(key = "stats_empty") {
+                EmptyStateCard(
+                    icon = Icons.Outlined.QueryStats,
+                    title = stringResource(R.string.stats_empty_title),
+                    subtitle = stringResource(R.string.stats_empty_subtitle)
+                )
+            }
+            return@LazyColumn
+        }
 
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        item(key = "progress_ring") {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Text("Resumen del Mes", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Tareas totales marcadas: $totalCompletadas", fontSize = 16.sp)
-                Text("Total de hábitos seguidos: ${state.activities.size}", fontSize = 16.sp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    AnimatedProgressRing(
+                        progressFraction = stats.goalCompletionFraction,
+                        formattedPercentage = stats.formattedGoalPercentage,
+                        caption = stringResource(R.string.stats_ring_caption)
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.stats_active_days_helper,
+                            stats.formattedActiveDays
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        item(key = "kpi_row_1") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                StatMetricCard(
+                    icon = Icons.Outlined.AutoGraph,
+                    label = stringResource(R.string.stats_weighted_score_label),
+                    value = stats.formattedWeightedPercentage,
+                    helperText = stringResource(R.string.stats_weighted_score_helper),
+                    modifier = Modifier.weight(1f)
+                )
+                StatMetricCard(
+                    icon = Icons.Outlined.CheckCircleOutline,
+                    label = stringResource(R.string.stats_total_checkmarks_label),
+                    value = stats.formattedTotalCheckmarks,
+                    helperText = stringResource(
+                        R.string.stats_matrix_occupancy_helper,
+                        stats.formattedMatrixOccupancy
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        item(key = "kpi_row_2") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                StatMetricCard(
+                    icon = Icons.Outlined.LocalFireDepartment,
+                    label = stringResource(R.string.stats_current_streak_label),
+                    value = stats.currentStreakDays.toString(),
+                    helperText = stringResource(R.string.stats_streak_helper),
+                    modifier = Modifier.weight(1f)
+                )
+                StatMetricCard(
+                    icon = Icons.Outlined.EmojiEvents,
+                    label = stringResource(R.string.stats_best_streak_label),
+                    value = stats.bestStreakDays.toString(),
+                    helperText = stringResource(R.string.stats_streak_helper),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        if (stats.categoryBreakdown.isNotEmpty()) {
+            item(key = "category_breakdown") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.stats_category_breakdown_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        stats.categoryBreakdown.forEach { categoryStat ->
+                            CategoryBreakdownRow(item = categoryStat)
+                        }
+                    }
+                }
+            }
+        }
+
+        if (stats.rankedHabits.isNotEmpty()) {
+            item(key = "ranking_title") {
+                Text(
+                    text = stringResource(R.string.stats_ranking_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+
+            items(
+                items = stats.rankedHabits,
+                key = { "rank_${it.id}" }
+            ) { rankedHabit ->
+                HabitItemCard(
+                    habit = rankedHabit,
+                    onDeleteClick = {},
+                    showDeleteButton = false
+                )
             }
         }
     }
