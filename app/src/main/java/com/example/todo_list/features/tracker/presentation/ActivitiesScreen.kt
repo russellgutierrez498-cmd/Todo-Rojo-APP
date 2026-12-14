@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.FilterAltOff
-import androidx.compose.material.icons.outlined.PlaylistAdd
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -99,7 +99,7 @@ fun ActivitiesScreen(
             item(key = "empty_state") {
                 if (totalHabitsCount == 0) {
                     EmptyStateCard(
-                        icon = Icons.Outlined.PlaylistAdd,
+                        icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
                         title = stringResource(R.string.empty_habits_title),
                         subtitle = stringResource(R.string.empty_habits_subtitle)
                     )
