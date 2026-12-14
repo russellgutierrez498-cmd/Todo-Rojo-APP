@@ -1,3 +1,98 @@
 <resources>
-    <string name="app_name">Todo-list</string>
+    <string name="app_name">Todo Rojo</string>
+    <string name="top_bar_subtitle">Arquitectura MVVM • Seguimiento Offline</string>
+    <string name="action_reset_seed">Restaurar datos base</string>
+    <string name="dialog_reset_title">¿Restaurar datos iniciales?</string>
+    <string name="dialog_reset_message">Se cargarán nuevamente los hábitos semilla del archivo JSON local y se reemplazarán las marcas actuales.</string>
+    <string name="dialog_confirm">Restaurar</string>
+    <string name="dialog_cancel">Cancelar</string>
+
+    <!-- Navegación -->
+    <string name="nav_activities">Hábitos</string>
+    <string name="nav_matrix">Matriz</string>
+    <string name="nav_stats">Estadísticas</string>
+
+    <!-- Categorías -->
+    <string name="category_all">Todas</string>
+    <string name="category_health">Salud</string>
+    <string name="category_fitness">Ejercicio</string>
+    <string name="category_study">Estudio</string>
+    <string name="category_productivity">Productividad</string>
+    <string name="category_mindfulness">Bienestar</string>
+
+    <!-- Prioridades -->
+    <string name="priority_low">Baja (1x)</string>
+    <string name="priority_medium">Media (2x)</string>
+    <string name="priority_high">Alta (3x)</string>
+    <string name="priority_short_low">Impacto 1x</string>
+    <string name="priority_short_medium">Impacto 2x</string>
+    <string name="priority_short_high">Impacto 3x</string>
+
+    <!-- Encabezado de resumen -->
+    <string name="header_active_habits_count">%1$d hábitos activos</string>
+    <string name="header_goal_completion">Meta global: %1$s</string>
+    <string name="header_current_streak">Racha: %1$d d</string>
+
+    <!-- Formulario de creación -->
+    <string name="form_section_title">Registrar nuevo hábito</string>
+    <string name="form_habit_name_label">Nombre del hábito</string>
+    <string name="form_habit_name_placeholder">Ej. Estudiar Kotlin 30 min</string>
+    <string name="form_category_label">Categoría</string>
+    <string name="form_priority_label">Nivel de impacto (peso estadístico)</string>
+    <string name="form_target_days_label">Meta mensual objetivo: %1$d días</string>
+    <string name="form_add_button">Guardar hábito</string>
+    <string name="form_expand_cd">Mostrar u ocultar formulario</string>
+
+    <!-- Errores de validación -->
+    <string name="error_empty_habit_name">Escribe un nombre para el hábito.</string>
+    <string name="error_habit_name_too_short">El nombre debe contener al menos 3 caracteres.</string>
+    <string name="error_duplicate_habit_name">Ya existe un hábito activo con ese nombre.</string>
+
+    <!-- Filtros y búsqueda -->
+    <string name="search_placeholder">Filtrar hábitos por nombre…</string>
+    <string name="clear_search_cd">Limpiar búsqueda</string>
+    <string name="filter_results_summary">Mostrando %1$d de %2$d hábitos</string>
+
+    <!-- Tarjeta de hábito y estados vacíos -->
+    <string name="habit_goal_progress">%1$s días • %2$s</string>
+    <string name="habit_goal_completed_badge">Meta cumplida</string>
+    <string name="delete_habit_cd">Eliminar hábito</string>
+    <string name="empty_habits_title">No hay hábitos registrados</string>
+    <string name="empty_habits_subtitle">Crea un hábito personalizado arriba o restaura los datos semilla desde la barra superior.</string>
+    <string name="empty_filtered_title">Sin resultados para este filtro</string>
+    <string name="empty_filtered_subtitle">Cambia la categoría seleccionada o limpia el cuadro de búsqueda.</string>
+
+    <!-- Pantalla Matriz -->
+    <string name="matrix_title">Matriz Mensual de Progreso</string>
+    <string name="matrix_subtitle">Marca el cumplimiento diario. Desliza horizontal y verticalmente.</string>
+    <string name="matrix_day_header">Día</string>
+    <string name="matrix_daily_rate_header">Día %</string>
+    <string name="matrix_day_label">Día %1$d</string>
+    <string name="matrix_habit_target_caption">Meta %1$dd</string>
+    <string name="matrix_cell_cd">Alternar cumplimiento</string>
+    <string name="matrix_empty_title">Matriz sin hábitos visibles</string>
+    <string name="matrix_empty_subtitle">Agrega un hábito o selecciona otra categoría para visualizar la cuadrícula de 30 días.</string>
+
+    <!-- Pantalla Estadísticas -->
+    <string name="stats_title">Analítica y Rendimiento</string>
+    <string name="stats_subtitle">Cálculos ponderados y transformaciones reactivas del mes</string>
+    <string name="stats_ring_caption">Cumplimiento de metas</string>
+    <string name="stats_weighted_score_label">Puntaje ponderado</string>
+    <string name="stats_weighted_score_helper">Según peso 1x / 2x / 3x</string>
+    <string name="stats_current_streak_label">Racha actual</string>
+    <string name="stats_best_streak_label">Mejor racha</string>
+    <string name="stats_streak_helper">Días consecutivos activos</string>
+    <string name="stats_total_checkmarks_label">Marcas logradas</string>
+    <string name="stats_matrix_occupancy_helper">Ocupación mensual: %1$s</string>
+    <string name="stats_active_days_helper">Días con registro: %1$s</string>
+    <string name="stats_category_breakdown_title">Desglose por categoría</string>
+    <string name="stats_category_count_badge">%1$d háb.</string>
+    <string name="stats_ranking_title">Ranking de hábitos del mes</string>
+    <string name="stats_empty_title">Aún no hay métricas para calcular</string>
+    <string name="stats_empty_subtitle">Registra al menos un hábito para activar el motor estadístico.</string>
+
+    <!-- Mensajes de retroalimentación (Snackbar) -->
+    <string name="msg_habit_added">Hábito agregado y persistido en DataStore.</string>
+    <string name="msg_habit_removed">Hábito eliminado e historial actualizado.</string>
+    <string name="msg_seed_restored">Datos semilla restaurados correctamente.</string>
 </resources>
