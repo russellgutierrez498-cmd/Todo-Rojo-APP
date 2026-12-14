@@ -75,7 +75,14 @@
 
     <!-- Pantalla Estadísticas -->
     <string name="stats_title">Analítica y Rendimiento</string>
-    <string name="stats_subtitle">Cálculos ponderados y transformaciones reactivas del mes</string>
+    <string name="stats_subtitle">Curva diaria de actividades y métricas ponderadas en tiempo real</string>
+    <string name="stats_curve_card_title">Curva de Rendimiento Mensual (30 días)</string>
+    <string name="stats_curve_card_subtitle">Total de actividades completadas por cada día del mes</string>
+    <string name="stats_curve_peak_badge">Pico: %1$s</string>
+    <string name="stats_curve_x_axis_start">Día 1</string>
+    <string name="stats_curve_x_axis_mid">Día 15</string>
+    <string name="stats_curve_x_axis_end">Día 30</string>
+    <string name="stats_curve_y_axis_zero">0</string>
     <string name="stats_ring_caption">Cumplimiento de metas</string>
     <string name="stats_weighted_score_label">Puntaje ponderado</string>
     <string name="stats_weighted_score_helper">Según peso 1x / 2x / 3x</string>

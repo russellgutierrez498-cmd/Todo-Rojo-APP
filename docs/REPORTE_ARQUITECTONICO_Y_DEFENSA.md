@@ -10,27 +10,27 @@
 
 ## 1. Fase 1: Especificación de Requisitos y Modelo de Datos
 
-### 1.1 Requisitos Funcionales (RF)
+### 1.1 Matriz de Trazabilidad de Requisitos Funcionales (RF — Entregable 1)
 
-| ID | Requisito | Descripción Técnica |
+| ID | Requisito Oficial | Implementación Exacta en el Proyecto |
 | :--- | :--- | :--- |
-| **RF-01** | Carga inicial de datos semilla | Al iniciar por primera vez (o al restaurar datos base), el sistema carga un conjunto predefinido de hábitos y registros iniciales desde el archivo local `res/raw/seed_habits.json`. |
-| **RF-02** | Registro parametrizado de hábitos | El usuario puede registrar nuevos hábitos configurando **4 parámetros interdependientes**: nombre validado, categoría (`Salud`, `Ejercicio`, `Estudio`, `Productividad`, `Bienestar`), nivel de impacto/prioridad (`1x`, `2x`, `3x`) y meta mensual de días (`5` a `30` días mediante `Slider`). |
-| **RF-03** | Validación de reglas de negocio | El `HabitViewModel` impide registrar hábitos vacíos, menores a 3 caracteres o con nombres duplicados, exponiendo retroalimentación visual en el formulario. |
-| **RF-04** | Eliminación con integridad referencial | Al eliminar un hábito, el sistema depura simultáneamente todas sus marcas diarias asociadas en el mapa `dailyCompletions` para evitar datos huérfanos o métricas alteradas. |
-| **RF-05** | Filtrado dinámico en memoria | El usuario puede filtrar la colección de hábitos combinando búsqueda textual en tiempo real y chips de categoría tanto en la lista como en la matriz. |
-| **RF-06** | Matriz interactiva mensual | Cuadrícula bidimensional (30 días × hábitos visibles) con desplazamiento horizontal y vertical simultáneo para alternar el cumplimiento diario y visualizar el porcentaje logrado por día. |
-| **RF-07** | Motor analítico y estadístico | Cálculo reactivo del porcentaje global de cumplimiento de metas (acotado `0%–100%`), puntaje ponderado por prioridad (`1x–3x`), racha actual, mejor racha histórica del mes, desglose por categoría y ranking ordenado de hábitos. |
+| **RF-1** | **Carga de Datos Semilla**: Al iniciar la aplicación por primera vez, cargar una lista base de actividades predeterminadas (`"Leer 20 mins"`, `"Correr"`, `"Hacer ejercicio"`, `"Hidratación 2L"`) desde memoria o archivo JSON local. | `SeedHabitDataSource.kt` lee automáticamente `res/raw/seed_habits.json` cuando DataStore está vacío (con opción de restaurar semilla desde la barra superior). |
+| **RF-2** | **Gestión de Actividades (Vista 1)**: Visualizar la lista de actividades del mes y permitir agregar nuevas actividades personalizadas (además de filtrar y eliminar). | `ActivitiesScreen.kt` + componentes stateless `HabitFormCard` (`OutlinedTextField`, `FilterChip`, `Slider`), `HabitFilterSection` y `HabitItemCard`. |
+| **RF-3** | **Registro Diario en Matriz (Vista 2)**: Presentar una cuadrícula donde las filas representan los 30 días del mes y las columnas las actividades creadas. | `MatrixScreen.kt` renderiza la tabla bidimensional 30 días × hábitos activos con scroll horizontal y vertical simultáneo y porcentaje logrado por día. |
+| **RF-4** | **Persistencia de Progreso**: Guardar localmente cada marca o desmarca diaria usando Jetpack DataStore o SharedPreferences, actualizando el registro general del mes. | `HabitPreferencesDataSource.kt` persiste asíncronamente en **Jetpack DataStore (Preferences)** y `TrackerRepository.kt` reemite el `Flow<MonthProgress>` como Single Source of Truth. |
+| **RF-5** | **Visualización Gráfica (Vista 3)**: Renderizar una gráfica del rendimiento mensual trazando una curva basada en el total de actividades realizadas por cada día en tiempo real. | `MonthlyPerformanceCurveCard` en `StatComponents.kt` traza una curva cúbica suave con área degradada sobre **Jetpack Compose `Canvas`** alimentada por `dailyCurvePoints` desde `HabitViewModel`, acompañada de anillo animado, KPIs ponderados, rachas y ranking. |
 
-### 1.2 Requisitos No Funcionales (RNF)
+### 1.2 Matriz de Trazabilidad de Requisitos No Funcionales (RNF — Entregable 1)
 
-| ID | Atributo | Especificación |
+| ID | Requisito Oficial | Cumplimiento Verificado |
 | :--- | :--- | :--- |
-| **RNF-01** | Operación 100% Offline | Prohibición absoluta de APIs externas; la app no declara permisos de red (`INTERNET`) en `AndroidManifest.xml`. |
-| **RNF-02** | Persistencia Clave-Valor | Almacenamiento asíncrono y reactivo mediante **Jetpack DataStore (Preferences)** serializando estructuras con Gson, sin SQLite ni Room. |
-| **RNF-03** | Arquitectura MVVM + UDF | Separación estricta entre `presentation` y `data`, garantizando flujo unidireccional de datos e inmutabilidad (`@Immutable`). |
-| **RNF-04** | Supervivencia a Configuración | Todo el estado de pantalla (incluyendo borradores del formulario, pestaña seleccionada y filtros activos) reside en `HabitViewModel` y sobrevive a rotaciones de dispositivo. |
-| **RNF-05** | Internacionalización / Limpieza | Ausencia total de cadenas fijas (*hardcoded strings*) en código Kotlin; uso exclusivo de `res/values/strings.xml` y cero *warnings* de compilación. |
+| **RNF-1** | **Arquitectura MVVM**: Estructurar estrictamente bajo Model-View-ViewModel separando Presentación de Datos. | Separación total: `presentation` (`Composables stateless`, `HabitTrackerUiState`, `HabitViewModel` con Backing Property `_uiState`/`uiState`) y `data` (`TrackerRepository`, `HabitPreferencesDataSource`, `SeedHabitDataSource`). |
+| **RNF-2** | **Interfaz Declarativa**: Lista de actividades, matriz de días y gráfica construidas 100% nativamente con Jetpack Compose. | 100% Jetpack Compose + Material Design 3 (`TodoRojoTheme`), incluyendo la curva mensual dibujada nativamente con Compose `Canvas` sin librerías externas de terceros. |
+| **RNF-3** | **Restricción de Bases de Datos**: Prohibido usar SQLite o Room. | 0 dependencias de SQLite o Room en `app/build.gradle.kts`. |
+| **RNF-4** | **Almacenamiento Local**: Persistencia exclusiva mediante Jetpack DataStore y colecciones en memoria. | Uso exclusivo de `androidx.datastore:datastore-preferences` + colecciones inmutables en memoria transformadas con `Flow` y `StateFlow`. |
+| **RNF-5** | **Restricción de Conectividad**: Funcionamiento 100% offline sin APIs externas ni servicios remotos. | Sin librerías HTTP/red y sin permiso `android.permission.INTERNET` en `AndroidManifest.xml`. |
+
+- **Diseño Visual de Referencia (Figma Entregable 2)**: https://www.figma.com/design/JU0Zmy6V6WBysUwGyVl49N/Sin-t%C3%ADtulo?node-id=0-1&t=tNR44kXqgzeH1hKq-1
 
 ### 1.3 Modelo de Datos Inicial (Semilla) y Estructura de Estado
 

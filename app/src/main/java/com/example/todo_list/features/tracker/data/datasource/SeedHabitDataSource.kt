@@ -33,33 +33,33 @@ class SeedHabitDataSource(
         fun createFallbackSeedProgress(): MonthProgress {
             val reading = HabitActivity(
                 id = "seed-habit-reading",
-                name = "Leer 20 minutos",
+                name = "Leer 20 mins",
                 category = HabitCategory.STUDY,
                 priority = HabitPriority.HIGH,
                 targetDaysPerMonth = 22
             )
-            val workout = HabitActivity(
-                id = "seed-habit-workout",
-                name = "Entrenamiento físico",
+            val running = HabitActivity(
+                id = "seed-habit-running",
+                name = "Correr",
                 category = HabitCategory.FITNESS,
                 priority = HabitPriority.HIGH,
                 targetDaysPerMonth = 18
             )
-            val water = HabitActivity(
-                id = "seed-habit-water",
-                name = "Hidratación 2L de agua",
-                category = HabitCategory.HEALTH,
+            val workout = HabitActivity(
+                id = "seed-habit-workout",
+                name = "Hacer ejercicio",
+                category = HabitCategory.FITNESS,
                 priority = HabitPriority.MEDIUM,
-                targetDaysPerMonth = 25
+                targetDaysPerMonth = 20
             )
             return MonthProgress(
                 monthName = MonthProgress.DEFAULT_MONTH_NAME,
                 totalDaysInMonth = MonthProgress.DEFAULT_DAYS_IN_MONTH,
-                activities = listOf(reading, workout, water),
+                activities = listOf(reading, running, workout),
                 dailyCompletions = mapOf(
-                    1 to listOf(reading.id, workout.id, water.id),
-                    2 to listOf(reading.id, water.id),
-                    3 to listOf(reading.id, workout.id, water.id)
+                    1 to listOf(reading.id, workout.id),
+                    2 to listOf(reading.id, running.id, workout.id),
+                    3 to listOf(reading.id)
                 )
             )
         }

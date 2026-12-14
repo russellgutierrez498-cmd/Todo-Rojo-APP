@@ -87,6 +87,16 @@ data class CategoryStatUiModel(
 )
 
 /**
+ * Punto diario pre-normalizado para trazar la curva de rendimiento mensual en Compose Canvas (RF-5).
+ */
+@Immutable
+data class DailyPerformancePointUiModel(
+    val dayNumber: Int,
+    val completedCount: Int,
+    val normalizedRatio: Float
+)
+
+/**
  * Resumen analítico pre-formateado por el ViewModel para consumo directo en la vista.
  */
 @Immutable
@@ -100,6 +110,10 @@ data class HabitStatsUiModel(
     val formattedTotalCheckmarks: String = "0",
     val formattedMatrixOccupancy: String = "0%",
     val formattedActiveDays: String = "0 / 30",
+    val dailyCurvePoints: List<DailyPerformancePointUiModel> = emptyList(),
+    val formattedMaxYAxis: String = "0",
+    val formattedMidYAxis: String = "0",
+    val formattedPeakDaySummary: String = "—",
     val categoryBreakdown: List<CategoryStatUiModel> = emptyList(),
     val rankedHabits: List<HabitItemUiModel> = emptyList()
 )

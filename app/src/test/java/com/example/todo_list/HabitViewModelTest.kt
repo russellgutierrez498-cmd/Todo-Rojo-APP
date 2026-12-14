@@ -125,6 +125,27 @@ class HabitViewModelTest {
         assertEquals(2, state.stats.currentStreakDays)
     }
 
+    @Test
+    fun `daily performance curve points update reactively on toggle completion (RF-5)`() = runTest {
+        val h1 = HabitActivity(id = "h1", name = "Leer 20 mins")
+        val h2 = HabitActivity(id = "h2", name = "Correr")
+        val fakeRepo = FakeHabitRepository(
+            MonthProgress(
+                totalDaysInMonth = 30,
+                activities = listOf(h1, h2)
+            )
+        )
+        val viewModel = HabitViewModel(fakeRepo)
+
+        viewModel.onToggleActivityCompletion(day = 5, activityId = "h1")
+        viewModel.onToggleActivityCompletion(day = 5, activityId = "h2")
+
+        val day5Point = viewModel.uiState.value.stats.dailyCurvePoints.first { it.dayNumber == 5 }
+        assertEquals(2, day5Point.completedCount)
+        assertEquals(1f, day5Point.normalizedRatio, 0.001f)
+        assertEquals("D5 (2)", viewModel.uiState.value.stats.formattedPeakDaySummary)
+    }
+
     private class FakeHabitRepository(initial: MonthProgress) : HabitRepository {
         private val flow = MutableStateFlow(initial)
         override val progressFlow: Flow<MonthProgress> = flow

@@ -32,6 +32,7 @@ import com.example.todo_list.features.tracker.presentation.components.AnimatedPr
 import com.example.todo_list.features.tracker.presentation.components.CategoryBreakdownRow
 import com.example.todo_list.features.tracker.presentation.components.EmptyStateCard
 import com.example.todo_list.features.tracker.presentation.components.HabitItemCard
+import com.example.todo_list.features.tracker.presentation.components.MonthlyPerformanceCurveCard
 import com.example.todo_list.features.tracker.presentation.components.StatMetricCard
 import com.example.todo_list.features.tracker.presentation.state.HabitStatsUiModel
 
@@ -75,6 +76,15 @@ fun StatsScreen(
                 )
             }
             return@LazyColumn
+        }
+
+        item(key = "daily_performance_curve") {
+            MonthlyPerformanceCurveCard(
+                points = stats.dailyCurvePoints,
+                maxYLabel = stats.formattedMaxYAxis,
+                midYLabel = stats.formattedMidYAxis,
+                peakDaySummary = stats.formattedPeakDaySummary
+            )
         }
 
         item(key = "progress_ring") {

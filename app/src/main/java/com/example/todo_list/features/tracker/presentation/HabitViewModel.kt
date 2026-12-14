@@ -11,6 +11,7 @@ import com.example.todo_list.features.tracker.domain.model.HabitCategory
 import com.example.todo_list.features.tracker.domain.model.HabitPriority
 import com.example.todo_list.features.tracker.domain.model.MonthProgress
 import com.example.todo_list.features.tracker.presentation.state.CategoryStatUiModel
+import com.example.todo_list.features.tracker.presentation.state.DailyPerformancePointUiModel
 import com.example.todo_list.features.tracker.presentation.state.HabitItemUiModel
 import com.example.todo_list.features.tracker.presentation.state.HabitStatsUiModel
 import com.example.todo_list.features.tracker.presentation.state.HabitTrackerUiState
@@ -340,6 +341,32 @@ class HabitViewModel(
         val activeDaysCount = completionsByDay.values.count { it.isNotEmpty() }
         val (currentStreak, bestStreak) = calculateStreaks(completionsByDay, totalDays)
 
+        val maxActivitiesAxis = allHabits.size.coerceAtLeast(1)
+        val dailyCurvePoints = (1..totalDays).map { day ->
+            val count = completionsByDay[day].orEmpty().size
+            val ratio = (count.toFloat() / maxActivitiesAxis.toFloat()).coerceIn(0f, 1f)
+            DailyPerformancePointUiModel(
+                dayNumber = day,
+                completedCount = count,
+                normalizedRatio = ratio
+            )
+        }
+        val peakPoint = dailyCurvePoints
+            .filter { it.completedCount > 0 }
+            .maxByOrNull { it.completedCount }
+        val peakSummary = if (peakPoint != null) {
+            "D${peakPoint.dayNumber} (${peakPoint.completedCount})"
+        } else {
+            "0"
+        }
+        val midAxisLabel = if (maxActivitiesAxis >= 2) {
+            (maxActivitiesAxis / 2.0).let { half ->
+                if (maxActivitiesAxis % 2 == 0) half.toInt().toString() else String.format(java.util.Locale.US, "%.1f", half)
+            }
+        } else {
+            "0.5"
+        }
+
         val categoryBreakdown = allHabits
             .groupBy { it.category }
             .map { (category, habitsInCategory) ->
@@ -371,6 +398,10 @@ class HabitViewModel(
             formattedTotalCheckmarks = totalCheckmarks.toString(),
             formattedMatrixOccupancy = formatPercentage(occupancyFraction),
             formattedActiveDays = "$activeDaysCount / $totalDays",
+            dailyCurvePoints = dailyCurvePoints,
+            formattedMaxYAxis = maxActivitiesAxis.toString(),
+            formattedMidYAxis = midAxisLabel,
+            formattedPeakDaySummary = peakSummary,
             categoryBreakdown = categoryBreakdown,
             rankedHabits = rankedHabits
         )
